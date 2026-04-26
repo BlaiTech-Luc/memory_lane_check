@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Honoring my mother</title>
+<style>
+  *,*::before,*::after
+  {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+  }
+  body{
+    font-family:Georgia,'Times New Roman',serif;
+    background:#fdf8f4;
+    color:#2c2c2a;
+    min-height:100vh;}
+  #app{
+    min-height:100vh;
+    padding:2rem 1.5rem 3rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .petals-bg{
+    position:fixed;
+    top:0;left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:0;
+  }
+  .petal{
+    position:absolute;
+    opacity:0;
+    animation:fall linear infinite;
+    user-select:none;
+  }
+  @keyframes fall {
+      0%   { 
+        transform: translateY(-30px) rotate(360deg);
+        opacity: 0.6;
+      }
+      80%  { 
+        opacity: 0.4; 
+      }
+      100% { 
+        transform: translateY(110vh) rotate(360deg); 
+        opacity: 0; 
+      }
+    }
+  
+  .content{
+    position:relative;
+    z-index:1;
+    max-width:640px;
+    margin:0 auto;
+  }
+  .candle-section{
+    text-align:center;
+    margin-bottom:2rem;
+  }
+  .candle-wrap{
+    display:inline-block;
+    position:relative;
+    width:220px;
+    height:120px;
+  }
+  .candle-body{
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:30px;
+    height:80px;
+    background:linear-gradient(to right,#f9e4b2,#f5cc6e,#f9e4b2);
+    border-radius:3px 3px 2px 2px;
+  }
+  .wick{
+    position:absolute;
+    bottom:78px;
+    left:50%;
+    transform:translateX(-50%);
+    width:2px;
+    height:10px;
+    background:#5a3e1b;
+    border-radius:1px;
+  }
+  .flame{
+    position:absolute;
+    bottom:86px;
+    left:50%;
+    transform:translateX(-50%);
+    width:14px;
+    height:22px;
+    background:radial-gradient(ellipse at 50% 80%,#fff5a0,#ffcc00 30%,#ff8800 70%,transparent);
+    border-radius:50% 50% 30% 30%/60% 60% 40% 40%;
+    animation:flicker 1.5s ease-in-out infinite alternate;
+    filter:blur(0.2px);
+  }
+  @keyframes flicker{
+    0%{
+      transform:translateX(-50%) scaleX(1) scaleY(1) rotate(-2deg);
+    }
+    50%{
+      transform:translateX(-50%) scaleX(0.9) scaleY(1.05) rotate(1deg);
+    }
+    100%{
+      transform:translateX(-50%) scaleX(1.05) scaleY(0.96) rotate(-1deg);
+    }
+  }
+  .glow{
+    position:absolute;
+    bottom:88px;
+    left:50%;
+    transform:translateX(-50%);
+    width:40px;
+    height:40px;
+    background:radial-gradient(circle,rgba(255,200,50,0.35),transparent 70%);
+    border-radius:50%;
+    animation:glowPulse 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes glowPulse{
+    from{
+      opacity:0.6;transform:translateX(-50%) scale(1);
+    }
+    to{
+      opacity:1;transform:translateX(-50%) scale(1.2);
+    }
+  }
+  .name-heading{
+    font-size:26px;
+    font-weight:500;
+    color:#2c2c2a;
+    line-height:1.3;
+    margin-bottom:0.4rem;
+    text-align:center;
+  }
+  .subtitle{
+    font-size:14px;
+    color:#888780;
+    font-style:italic;
+    letter-spacing:0.02em;
+    text-align:center;
+  }
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:1.5rem 0;
+  }
+  .divider-line{
+    flex:1;
+    height:0.5px;
+    background:#d3d1c7;
+  }
+  .divider-heart{
+    font-size:14px;
+    color:#d4537e;
+  }
+  .tribute-box{
+    background:#fff;
+    border:0.5px solid #d3d1c7;
+    border-left:3px solid #d4537e;
+    border-radius:0 8px 8px 0;
+    padding:1.25rem 1.5rem;
+    margin-bottom:2rem;
+    font-style:italic;
+    font-size:16px;
+    color:#888780;
+    line-height:1.75;
+  }
+  .add-section{
+    background:#f1efe8;
+    border:0.5px solid #d3d1c7;
+    border-radius:12px;
+    padding:1.25rem;
+    margin-bottom:1.5rem;
+  }
+  .section-label{
+    font-size:13px;
+    font-weight:500;
+    color:#888780;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin-bottom:0.75rem;
+  }
+  input.field,textarea.field{
+    width:100%;
+    font-size:15px;
+    padding:0.6rem 0.75rem;
+    border:0.5px solid #d3d1c7;
+    border-radius:8px;
+    background:#fff;
+    color:#2c2c2a;
+    font-family:Georgia,serif;
+    margin-bottom:0.75rem;
+    outline: none;
+  }
+  textarea.field{
+    min-height:90px;
+    line-height:1.6;
+    resize:vertical;
+  }
+  input.field:focus,textarea.field:focus, .name-input:focus{
+    border: 2px solid #f0dac8;
+  }
+  .btn{
+    background:none;
+    border:0.5px solid #b4b2a9;
+    border-radius:8px;
+    padding:0.55rem 1.2rem;
+    font-size:14px;
+    font-family:Georgia,serif;
+    color:#2c2c2a;
+    cursor:pointer;
+    transition:background 0.15s,transform 0.1s;
+  }
+  .btn:hover{
+    background:#fff;
+  }
+  .btn:active{
+    transform:scale(0.98);
+  }
+  .btn:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+  }
+  .thank-you{
+    background:#fff8fb;
+    border:0.5px solid #f4c0d1;
+    border-radius:12px;
+    padding:1.25rem;
+    text-align:center;
+    font-size:15px;
+    color:#888780;
+    font-style:italic;
+    line-height:1.7;
+    margin-bottom:1rem;
+    display:none;
+  }
+  .footer-note{
+    text-align:center;
+    font-size:13px;
+    color:#b4b2a9;
+    margin-top:2rem;
+    line-height:1.7;
+  }
+  .heart-pulse{
+    display:inline-block;
+    color:#d4537e;
+    animation:heartbeat 1.4s ease-in-out infinite;
+  }
+  @keyframes heartbeat{
+    0%,100%{
+      transform:scale(1);
+    }
+    14%{
+      transform:scale(1.25);
+    }
+    28%{
+      transform:scale(1);
+    }
+    42%{
+      transform:scale(1.15);
+    }
+    70%{
+      transform:scale(1);
+    }
+  }
+  .name-input{
+      width: 100%;
+      font-size: 15px;
+      padding: 0.6rem 0.75rem;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 8px;
+      background: #fff;
+      color: #2c2c2a;
+      font-family: Georgia, serif;
+      margin-bottom: 0.75rem;
+      outline: none;
+    }
+
+  /* ── Admin panel ── */
+  #admin-toggle{
+    position:fixed;
+    bottom:18px;
+    right:18px;
+    background:#2c2c2a;
+    color:#f9e4b2;
+    border:none;
+    border-radius:50%;
+    width:42px;
+    height:42px;
+    font-size:18px;
+    cursor:pointer;
+    z-index:100;
+    box-shadow:0 2px 12px rgba(0,0,0,0.18);
+    transition:transform 0.2s;
+  }
+  #admin-toggle:hover{
+    transform:scale(1.1);
+  }
+  #admin-panel{
+    display:none;
+    position:fixed;
+    top:0;
+    right:0;
+    width:100%;
+    max-width:420px;
+    height:100vh;
+    background:#1e1c1a;
+    color:#f0ede8;
+    z-index:200;
+    box-shadow:-4px 0 24px rgba(0,0,0,0.3);
+    flex-direction:column;
+    overflow:hidden;
+  }
+  #admin-panel.open{
+    display:flex;
+  }
+  .admin-header{
+    padding:1.25rem 1.5rem;
+    border-bottom:0.5px solid #3a3835;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .admin-title{
+    font-size:16px;
+    font-weight:600;
+    color:#f9e4b2;
+    letter-spacing:0.02em;
+  }
+  .admin-subtitle{
+    font-size:12px;
+    color:#888780;
+    margin-top:2px;
+  }
+  .admin-close{
+    background:none;
+    border:none;
+    color:#888780;
+    font-size:20px;
+    cursor:pointer;
+    padding:4px 8px;
+    border-radius:4px;
+  }
+  .admin-close:hover{
+    color:#f0ede8;
+  }
+  .admin-login{
+    padding:1.5rem;flex:1;
+  }
+  .admin-login input{
+    width:100%;
+    background:#2c2a28;
+    border:0.5px solid #4a4845;
+    border-radius:8px;
+    color:#f0ede8;
+    font-size:15px;
+    padding:0.65rem 0.85rem;
+    font-family:Georgia,serif;
+    margin-bottom:0.75rem;
+  }
+  .admin-login input::placeholder{
+    color:#666;
+  }
+  .admin-login-btn{
+    background:#d4537e;
+    border:none;
+    color:#fff;
+    border-radius:8px;
+    padding:0.6rem 1.4rem;
+    font-size:14px;
+    font-family:Georgia,serif;
+    cursor:pointer;
+    width:100%;
+    transition:background 0.15s;
+  }
+  .admin-login-btn:hover{
+    background:#c04470;
+  }
+  .admin-error{
+    color:#f4a0b4;
+    font-size:13px;
+    margin-bottom:0.75rem;
+    display:none;
+  }
+  .admin-memories{
+    flex:1;
+    overflow-y:auto;
+    padding:1rem 1.25rem;
+  }
+  .admin-memory-card{
+    background:#2c2a28;
+    border:0.5px solid #3a3835;
+    border-radius:10px;
+    padding:0.9rem 1rem;
+    margin-bottom:0.65rem;
+    position:relative;
+  }
+  .admin-memory-author{
+    font-size:12px;
+    color:#d4537e;
+    font-weight:600;
+    margin-bottom:0.2rem;
+  }
+  .admin-memory-date{
+    font-size:11px;
+    color:#666;
+    margin-bottom:0.4rem;
+  }
+  .admin-memory-text{
+    font-size:14px;
+    color:#d0cdc8;
+    line-height:1.65;
+  }
+  .admin-del{
+    position:absolute;
+    top:8px;
+    right:10px;
+    background:none;
+    border:none;
+    color:#555;
+    cursor:pointer;
+    font-size:14px;
+    opacity:0;
+    transition:opacity 0.2s;
+  }
+  .admin-memory-card:hover .admin-del{
+    opacity:1;
+  }
+  .admin-del:hover{
+    color:#d4537e;
+  }
+  .admin-empty{
+    text-align:center;
+    padding:2rem;
+    color:#555;
+    font-size:14px;
+    font-style:italic;
+  }
+  .admin-count{
+    font-size:12px;
+    color:#666;
+    padding:0.5rem 1.25rem;
+    border-bottom:0.5px solid #3a3835;
+    flex-shrink:0;
+  }
+  .admin-logout-bar{
+    padding:0.75rem 1.25rem;
+    border-top:0.5px solid #3a3835;
+    flex-shrink:0;
+  }
+  .admin-logout-btn{
+    background:none;
+    border:0.5px solid #4a4845;
+    color:#888780;
+    border-radius:6px;
+    padding:0.4rem 0.9rem;
+    font-size:13px;
+    cursor:pointer;
+    font-family:Georgia,serif;
+  }
+  .admin-logout-btn:hover{
+    color:#f0ede8;
+    border-color:#888780;
+    }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="petals-bg" id="petals"></div>
+  <div class="content">
+
+    <div class="candle-section">
+      <div class="candle-wrap">
+        <div class="glow"></div>
+        <div class="flame"></div>
+        <div class="wick"></div>
+        <div class="candle-body"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div class="name-heading" id="display-name">In loving memory of {Name_Here} </div>
+      <div class="subtitle">Forever in our hearts &nbsp;&#8226;&nbsp; Always loved</div>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-heart">&#10084;</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="tribute-box">
+      "There is no footprint too small to leave an imprint on this world.
+      You walked through ours, and left beauty, warmth, and a love that never fades."
+    </div>
+
+    <!-- VISITOR FORM -->
+    <div class="add-section" id="visitor-form">
+      <input class="name-input" id="mom-name" type="text"
+             placeholder="Her name (e.g. Margaret, Mama Rose...)" />
+      <div class="section-label">Leave a memory or message</div>
+      <input class="field" id="author-input" type="text" placeholder="Your name"/>
+      <p id = "erreur"></p>
+      <textarea class="field" id="memory-input"
+        placeholder="Write a memory, a thank you, something she said, something she loved..."></textarea>
+      <button class="btn" id="add-btn" onclick="addMemory()">Send memory &#10084;</button>
+    </div>
+
+    <!-- THANK YOU shown after submission -->
+    <div class="thank-you" id="thank-you">
+      Thank you for sharing this memory. It has been received with love. &#10084;
+    </div>
+
+    <div class="footer-note">
+      <span class="heart-pulse">&#10084;</span><br><br>
+      He/She may be gone from sight, but never from love.<br>
+      Every memory you hold is a gift she gave you.
+    </div>
+
+  </div>
+</div>
+
+<!-- Admin lock button (bottom-right corner, only you know it's there) -->
+<button id="admin-toggle" title="Admin" onclick="toggleAdmin()">&#128274;</button>
+
+<!-- Admin side panel -->
+<div id="admin-panel">
+  <div class="admin-header">
+    <div>
+      <div class="admin-title">&#128274; Admin — Memories received</div>
+      <div class="admin-subtitle">Only visible to you</div>
+    </div>
+    <button class="admin-close" onclick="toggleAdmin()">&#10005;</button>
+  </div>
+
+  <!-- Login screen -->
+  <div class="admin-login" id="admin-login-view">
+    <div class="section-label" style="color:#888780;margin-bottom:1rem;">Enter your admin password</div>
+    <div class="admin-error" id="admin-error">Incorrect password. Try again.</div>
+    <input type="password" id="admin-pass" placeholder="Password"
+           onkeydown="if(event.key==='Enter') adminLogin()"/>
+    <button class="admin-login-btn" onclick="adminLogin()">Unlock</button>
+    <div style="font-size:12px;color:#555;margin-top:1.25rem;line-height:1.7;">
+      Default password: <strong style="color:#888780;">admin1234</strong><br>
+      To change it, open this file in a text editor and find<br>
+      <code style="color:#f9e4b2;">ADMIN_PASSWORD</code> near the top of the &lt;script&gt; section.
+    </div>
+  </div>
+
+  <!-- Memories view (shown after successful login) -->
+  <div id="admin-memories-view" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+    <div class="admin-count" id="admin-count">Loading...</div>
+    <div class="admin-memories" id="admin-memory-list"></div>
+    <div class="admin-logout-bar">
+      <button class="admin-logout-btn" onclick="adminLogout()">Lock panel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHANGE YOUR ADMIN PASSWORD HERE
+  const ADMIN_PASSWORD = 'blcoding';
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  const STORAGE_KEY = 'memorial_memories';  // key used in localStorage
+  const SESSION_KEY = 'memorial_admin_auth'; // keeps you logged in during tab session
+
+  let memories    = [];
+  let adminOpen   = false;
+  let adminAuthed = false;
+
+  // ── Load & save ───────────────────────────
+  function loadMemories() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      memories = saved ? JSON.parse(saved) : [];
+    } catch(e) { memories = []; }
+  }
+
+  function saveMemories() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+  }
+
+  // ── Visitor submits a memory ──────────────
+let val;
+  function addMemory() {
+    const text   = document.getElementById('memory-input').value.trim();
+    const author = document.getElementById('author-input').value.trim() || "Anonymous";
+    if (!text) return;
+
+    const btn = document.getElementById('add-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    loadMemories();
+    memories.unshift({
+      text, author,
+      date: new Date().toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      }),
+      id: Date.now()
+    });
+    saveMemories();
+
+    // Show thank-you message, hide the form
+    document.getElementById('visitor-form').style.display = 'none';
+    document.getElementById('thank-you').style.display    = 'block';
+
+    // Refresh admin panel if it's open
+    if (adminAuthed) renderAdminMemories();
+  }
+  document.getElementById('mom-name').addEventListener('input', function () {
+    val = this.value.trim();
+    document.getElementById('display-name').textContent =
+      val ? 'In loving memory of ' + val : 'In loving memory of {Name_Here}';
+  });
+
+  // ── Admin: open / close panel ─────────────
+  function toggleAdmin() {
+    adminOpen = !adminOpen;
+    document.getElementById('admin-panel').classList.toggle('open', adminOpen);
+
+    // Restore login session automatically
+    if (adminOpen && !adminAuthed) {
+      if (sessionStorage.getItem(SESSION_KEY) === 'yes') {
+        adminAuthed = true;
+        loadMemories();
+        showAdminMemories();
+      }
+    }
+  }
+
+  // ── Admin: password check ─────────────────
+  function adminLogin() {
+    const pass = document.getElementById('admin-pass').value;
+    if (pass !== ADMIN_PASSWORD) {
+      document.getElementById('admin-error').style.display = 'block';
+      document.getElementById('admin-pass').value = '';
+      return;
+    }
+    adminAuthed = true;
+    sessionStorage.setItem(SESSION_KEY, 'yes');
+    document.getElementById('admin-error').style.display = 'none';
+    loadMemories();
+    showAdminMemories();
+  }
+
+  function showAdminMemories() {
+    document.getElementById('admin-login-view').style.display = 'none';
+    const mv = document.getElementById('admin-memories-view');
+    mv.style.display = 'flex';
+    renderAdminMemories();
+  }
+
+  function renderAdminMemories() {
+    const list  = document.getElementById('admin-memory-list');
+    const count = document.getElementById('admin-count');
+    count.textContent = memories.length
+      ? memories.length + ' memor' + (memories.length === 1 ? 'y' : 'ies') + ' received'
+      : 'No memories yet';
+
+    if (!memories.length) {
+      list.innerHTML = '<div class="admin-empty">No messages yet.<br>Share the page with family and friends.</div>';
+      return;
+    }
+    list.innerHTML = memories.map(m => `
+      <div class="admin-memory-card">
+        <div class="admin-memory-author">&#10084; ${esc(m.author || 'Anonymous')}</div>
+        <div class="admin-memory-date">${m.date}</div>
+        <div class="admin-memory-text">${esc(m.text)}</div>
+        <button class="admin-del" onclick="adminDelete(${m.id})" title="Delete">&#10005;</button>
+      </div>
+    `).join('');
+  }
+
+  function adminDelete(id) {
+    memories = memories.filter(m => m.id !== id);
+    saveMemories();
+    renderAdminMemories();
+  }
+
+  function adminLogout() {
+    adminAuthed = false;
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('admin-login-view').style.display    = 'block';
+    document.getElementById('admin-memories-view').style.display = 'none';
+    document.getElementById('admin-pass').value = '';
+    toggleAdmin();
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/\n/g,'<br>');
+  }
+
+  // ── Falling petals ────────────────────────
+  function spawnPetals() {
+    const c   = document.getElementById('petals');
+    const sym = ['&#10022;','&#9899;','&#9900;','&bull;'];
+    const col = ['#f4c0d1','#d4537e','#f5cc6e','#9FE1CB','#B5D4F4','#EEEDFE'];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('span');
+      el.className               = 'petal';
+      el.innerHTML               = sym[Math.floor(Math.random() * sym.length)];
+      el.style.left              = (Math.random() * 100) + '%';
+      el.style.animationDuration = (7 + Math.random() * 10) + 's';
+      el.style.animationDelay    = (Math.random() * 20) + 's';
+      el.style.color             = col[Math.floor(Math.random() * col.length)];
+      el.style.fontSize          = (10 + Math.random() * 20) + 'px';
+      c.appendChild(el);
+    }
+  }
+
+  spawnPetals();
+</script>
+</body>
+</html>
